@@ -654,8 +654,16 @@ footer .brand-text small {
 
 @media (min-width: 768px) {
     .bento-categories-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 20px;
+    }
+
+    .bento-categories-grid > .bento-card {
+        grid-column: span 2;
+    }
+
+    .bento-categories-grid > .bento-card:nth-child(odd):last-child {
+        grid-column: 2 / span 2;
     }
 }
 
@@ -879,6 +887,11 @@ footer .brand-text small {
     z-index: 1;
 }
 
+.bento-image-wrapper--wide {
+    width: 53%;
+    right: 10px;
+}
+
 .bento-image {
     max-height: 108%;
     max-width: 100%;
@@ -915,6 +928,11 @@ footer .brand-text small {
         right: 4px;
     }
 
+    .bento-image-wrapper--wide {
+        width: 50%;
+        right: 6px;
+    }
+
     .bento-title {
         font-size: 1.15rem;
     }
@@ -934,6 +952,11 @@ footer .brand-text small {
     .bento-image-wrapper {
         width: 42%;
         right: 2px;
+    }
+
+    .bento-image-wrapper--wide {
+        width: 48%;
+        right: 4px;
     }
 
     .bento-title {

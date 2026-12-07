@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\HomeCategoryCard;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
@@ -51,13 +52,13 @@ class CatalogController extends Controller
             $product->setRelation('primaryCategory', $product->categories->firstWhere('pivot.is_primary', true) ?? $product->categories->first());
         }
 
-        // Categorías activas para la vista de inicio (Bento Grid)
-        $categories = Category::where('is_active', true)
-            ->orderBy('sort_order', 'asc')
-            ->orderBy('name', 'asc')
+        // Tarjetas de categorías activas para la vista de inicio (Bento Grid)
+        $homeCards = HomeCategoryCard::with('category')
+            ->active()
+            ->ordered()
             ->get();
 
-        return view('public.home', compact('featuredProducts', 'categories'));
+        return view('public.home', compact('featuredProducts', 'homeCards'));
     }
 
     /**

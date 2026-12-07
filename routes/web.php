@@ -4,7 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CategoryController;
-
+use App\Http\Controllers\Admin\HomeCategoryCardController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Public\CatalogController;
 
@@ -122,6 +122,33 @@ Route::middleware(['auth', 'role:super-admin|admin|editor|viewer'])
             ->middleware('permission:products.delete')
             ->name('products.destroy');
             
+        // Tarjetas de inicio (Bento Grid)
+        Route::get('home-cards', [HomeCategoryCardController::class, 'index'])
+            ->name('home-cards.index');
+
+        Route::middleware('role:super-admin|admin|editor')->group(function () {
+            Route::get('home-cards/create', [HomeCategoryCardController::class, 'create'])
+                ->name('home-cards.create');
+
+            Route::post('home-cards', [HomeCategoryCardController::class, 'store'])
+                ->name('home-cards.store');
+
+            Route::post('home-cards/reorder', [HomeCategoryCardController::class, 'updateOrder'])
+                ->name('home-cards.reorder');
+
+            Route::get('home-cards/{homeCard}/edit', [HomeCategoryCardController::class, 'edit'])
+                ->name('home-cards.edit');
+
+            Route::put('home-cards/{homeCard}', [HomeCategoryCardController::class, 'update'])
+                ->name('home-cards.update');
+
+            Route::patch('home-cards/{homeCard}/toggle', [HomeCategoryCardController::class, 'toggleStatus'])
+                ->name('home-cards.toggle');
+
+            Route::delete('home-cards/{homeCard}', [HomeCategoryCardController::class, 'destroy'])
+                ->name('home-cards.destroy');
+        });
+
         // Configuración del sitio
         Route::get('settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])
             ->name('settings.index')

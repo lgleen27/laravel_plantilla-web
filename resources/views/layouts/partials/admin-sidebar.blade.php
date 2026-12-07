@@ -33,6 +33,13 @@
             Productos
         </a>
 
+        <!-- Tarjetas de Inicio -->
+        <a href="{{ route('admin.home-cards.index') }}" 
+           class="flex items-center px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.home-cards.*') ? 'bg-sky-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h6a1 1 0 011 1v4a1 1 0 01-1 1h-6a1 1 0 01-1-1v-4z"></path></svg>
+            Tarjetas de Inicio
+        </a>
+
         <!-- Usuarios (Solo Admin) -->
         @if(auth()->user()->hasRole('super-admin'))
         <a href="{{ route('admin.users.index') }}" 
