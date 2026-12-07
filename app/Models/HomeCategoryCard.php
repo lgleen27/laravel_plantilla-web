@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -60,9 +61,19 @@ class HomeCategoryCard extends Model
             }
         });
 
+        static::saved(function (): void {
+            static::clearPublicCache();
+        });
+
         static::deleted(function (): void {
             static::recompactSortOrders();
+            static::clearPublicCache();
         });
+    }
+
+    public static function clearPublicCache(): void
+    {
+        Cache::forget('public_home_cards');
     }
 
     public function category(): BelongsTo
@@ -126,21 +137,27 @@ class HomeCategoryCard extends Model
         return null;
     }
 
+    public ?bool $wideImageCached = null;
+
     /**
      * Determina si la imagen es horizontal/ancha para darle mayor amplitud visual en la tarjeta.
      */
     public function isWideImage(): bool
     {
+        if ($this->wideImageCached !== null) {
+            return $this->wideImageCached;
+        }
+
         if (blank($this->image_path) || ! Storage::disk('public')->exists($this->image_path)) {
-            return false;
+            return $this->wideImageCached = false;
         }
 
         $dimensions = @getimagesize(Storage::disk('public')->path($this->image_path));
         if (! is_array($dimensions) || empty($dimensions[0]) || empty($dimensions[1])) {
-            return false;
+            return $this->wideImageCached = false;
         }
 
-        return ($dimensions[0] / $dimensions[1]) >= 1.35;
+        return $this->wideImageCached = ($dimensions[0] / $dimensions[1]) >= 1.35;
     }
 
     /**

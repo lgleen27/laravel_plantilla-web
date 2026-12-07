@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Category extends Model
@@ -47,9 +48,21 @@ class Category extends Model
             }
         });
 
+        static::saved(function (): void {
+            static::clearPublicCache();
+        });
+
         static::deleted(function (Category $category): void {
             static::recompactSortOrders();
+            static::clearPublicCache();
         });
+    }
+
+    public static function clearPublicCache(): void
+    {
+        Cache::forget('public_active_categories');
+        Cache::forget('public_home_cards');
+        Cache::forget('public_featured_products');
     }
 
     /**

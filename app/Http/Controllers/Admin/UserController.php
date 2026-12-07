@@ -68,6 +68,12 @@ class UserController extends Controller
             'role' => ['required', 'string', 'exists:roles,name'],
         ]);
 
+        if ($user->is(auth()->user()) && $validated['role'] !== 'super-admin') {
+            return back()
+                ->withInput()
+                ->with('error', 'No puedes quitarte el rol de superadministrador a ti mismo.');
+        }
+
         $user->update([
             'name' => $validated['name'],
             'email' => $validated['email'],

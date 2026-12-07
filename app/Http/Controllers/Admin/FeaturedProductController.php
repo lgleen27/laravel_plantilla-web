@@ -20,12 +20,17 @@ class FeaturedProductController extends Controller
 
     public function update(Request $request)
     {
-        $order = $request->input('order', []);
+        $validated = $request->validate([
+            'order' => ['required', 'array'],
+            'order.*' => ['required', 'integer', 'exists:products,id'],
+        ]);
 
         // Actualizamos el orden en la base de datos
-        foreach ($order as $index => $productId) {
+        foreach ($validated['order'] as $index => $productId) {
             Product::where('id', $productId)->update(['featured_sort_order' => $index]);
         }
+
+        Product::clearPublicCache();
 
         return response()->json(['success' => true]);
     }

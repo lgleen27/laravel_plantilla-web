@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -97,17 +98,28 @@ class Product extends Model
             }
         });
 
+        static::saved(function (): void {
+            static::clearPublicCache();
+        });
+
         static::deleted(function (Product $product): void {
             if ($product->sort_order !== null) {
                 static::where('sort_order', '>', $product->sort_order)
                     ->decrement('sort_order');
             }
+            static::clearPublicCache();
         });
 
         static::restored(function (Product $product): void {
             $product->sort_order = static::nextSortOrder();
             $product->saveQuietly();
+            static::clearPublicCache();
         });
+    }
+
+    public static function clearPublicCache(): void
+    {
+        Cache::forget('public_featured_products');
     }
     
     /**

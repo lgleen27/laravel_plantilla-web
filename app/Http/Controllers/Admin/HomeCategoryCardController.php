@@ -130,6 +130,8 @@ class HomeCategoryCardController extends Controller
                 ->update(['sort_order' => $item['position']]);
         }
 
+        HomeCategoryCard::clearPublicCache();
+
         return response()->json(['success' => true]);
     }
 
@@ -141,9 +143,33 @@ class HomeCategoryCardController extends Controller
             'tag' => ['nullable', 'string', 'max:100'],
             'title' => ['required', 'string', 'max:255'],
             'color' => ['required', 'string', "in:{$allowedColors}"],
-            'custom_color' => ['nullable', 'required_if:color,custom', 'string', 'max:255'],
+            'custom_color' => [
+                'nullable',
+                'required_if:color,custom',
+                'string',
+                'max:255',
+                'regex:/^[#a-zA-Z0-9\s(),.%-]+$/',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (is_string($value) && preg_match('/url\s*\(|expression\s*\(/i', $value)) {
+                        $fail('El color personalizado contiene una expresión no permitida.');
+                    }
+                },
+            ],
             'category_id' => ['nullable', 'exists:categories,id'],
-            'custom_url' => ['nullable', 'string', 'max:500'],
+            'custom_url' => [
+                'nullable',
+                'string',
+                'max:500',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (blank($value)) {
+                        return;
+                    }
+                    $trimmed = trim((string) $value);
+                    if (! str_starts_with($trimmed, '/') && ! preg_match('#^https?://#i', $trimmed)) {
+                        $fail('La URL personalizada debe iniciar con / o con https://.');
+                    }
+                },
+            ],
             'image' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
             'remove_image' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],

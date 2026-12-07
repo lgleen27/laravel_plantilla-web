@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CatalogController extends Controller
 {
@@ -17,46 +18,54 @@ class CatalogController extends Controller
      */
     public function index()
     {
-        // Productos destacados activos
-        $featuredQuery = Product::with([
-            'categories',
-            'variants' => function ($query) {
-                $query->where('status', 'active')
-                    ->with([
-                        'media' => function ($mediaQuery) {
-                            $mediaQuery->where('collection', 'gallery')
-                                ->orderBy('sort_order')
-                                ->orderBy('id');
-                        },
-                    ]);
-            },
-        ])
-            ->where('is_featured', true)
-            ->where('status', '!=', 'draft')
-            ->where('is_quotable', true);
+        $featuredProducts = Cache::remember('public_featured_products', 3600, function () {
+            $featuredQuery = Product::with([
+                'categories',
+                'variants' => function ($query) {
+                    $query->where('status', 'active')
+                        ->with([
+                            'media' => function ($mediaQuery) {
+                                $mediaQuery->where('collection', 'gallery')
+                                    ->orderBy('sort_order')
+                                    ->orderBy('id');
+                            },
+                        ]);
+                },
+            ])
+                ->where('is_featured', true)
+                ->where('status', '!=', 'draft')
+                ->where('is_quotable', true);
 
-        // Si en configuraciones se activó ocultar productos sin imagen
-        if (Setting::get('catalog_only_with_images', '0') == '1') {
-            $featuredQuery->where(function ($subQuery) {
-                $subQuery->whereHas('variants.media')
-                    ->orWhereHas('media');
-            });
-        }
+            if (Setting::get('catalog_only_with_images', '0') == '1') {
+                $featuredQuery->where(function ($subQuery) {
+                    $subQuery->whereHas('variants.media')
+                        ->orWhereHas('media');
+                });
+            }
 
-        $featuredProducts = $featuredQuery->orderBy('featured_sort_order', 'asc') 
-            ->limit(6)
-            ->get();
+            $items = $featuredQuery->orderBy('featured_sort_order', 'asc')
+                ->limit(6)
+                ->get();
 
-        // Cargar categoría primaria manualmente
-        foreach ($featuredProducts as $product) {
-            $product->setRelation('primaryCategory', $product->categories->firstWhere('pivot.is_primary', true) ?? $product->categories->first());
-        }
+            foreach ($items as $product) {
+                $product->setRelation('primaryCategory', $product->categories->firstWhere('pivot.is_primary', true) ?? $product->categories->first());
+            }
 
-        // Tarjetas de categorías activas para la vista de inicio (Bento Grid)
-        $homeCards = HomeCategoryCard::with('category')
-            ->active()
-            ->ordered()
-            ->get();
+            return $items;
+        });
+
+        $homeCards = Cache::remember('public_home_cards', 3600, function () {
+            $cards = HomeCategoryCard::with('category')
+                ->active()
+                ->ordered()
+                ->get();
+
+            foreach ($cards as $card) {
+                $card->isWideImage();
+            }
+
+            return $cards;
+        });
 
         return view('public.home', compact('featuredProducts', 'homeCards'));
     }
@@ -66,20 +75,24 @@ class CatalogController extends Controller
      */
     public function catalog(Request $request)
     {
-        // Asegurar que cualquier producto activo sin variantes tenga al menos la variante por defecto
-        if (Product::where('status', '!=', 'draft')->where('is_quotable', true)->whereDoesntHave('variants')->exists()) {
-            Product::where('status', '!=', 'draft')
-                ->where('is_quotable', true)
-                ->whereDoesntHave('variants')
-                ->each(function ($p) {
-                    $p->variants()->create([
-                        'name' => 'Única',
-                        'sku' => $p->sku,
-                        'status' => 'active',
-                        'sort_order' => 1,
-                    ]);
-                });
-        }
+        // Verificamos solo periódicamente si existen productos activos sin variante por defecto
+        Cache::remember('catalog_variants_checked', 3600, function () {
+            if (Product::where('status', '!=', 'draft')->where('is_quotable', true)->whereDoesntHave('variants')->exists()) {
+                Product::where('status', '!=', 'draft')
+                    ->where('is_quotable', true)
+                    ->whereDoesntHave('variants')
+                    ->each(function ($p) {
+                        $p->variants()->create([
+                            'name' => 'Única',
+                            'sku' => $p->sku,
+                            'status' => 'active',
+                            'sort_order' => 1,
+                        ]);
+                    });
+            }
+
+            return true;
+        });
 
         // Consultamos las variantes activas con sus productos asociados
         $query = ProductVariant::query()
@@ -163,11 +176,13 @@ class CatalogController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        // Categorías para el filtro
-        $categories = Category::where('is_active', true)
-            ->orderBy('sort_order', 'asc')
-            ->orderBy('name', 'asc')
-            ->get();
+        // Categorías para el filtro (cacheadas)
+        $categories = Cache::remember('public_active_categories', 3600, function () {
+            return Category::where('is_active', true)
+                ->orderBy('sort_order', 'asc')
+                ->orderBy('name', 'asc')
+                ->get(['id', 'name', 'slug', 'sort_order']);
+        });
 
         // Cargar categoría primaria para cada producto
         foreach ($products as $variant) {

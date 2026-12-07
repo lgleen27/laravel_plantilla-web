@@ -117,6 +117,8 @@ class ProductController extends Controller
             \App\Models\Product::where('id', $item['id'])->update([$field => $item['position']]);
         }
 
+        Product::clearPublicCache();
+
         return response()->json(['success' => true]);
     }
 
@@ -333,7 +335,19 @@ class ProductController extends Controller
                 $product->categories()->sync([$validated['category_id'] => ['is_primary' => true, 'sort_order' => 1]]);
 
                 if (!empty($deleteMedia)) {
-                    $mediaToDelete = \App\Models\Media::whereIn('id', $deleteMedia)->get();
+                    $variantIds = $product->variants()->pluck('id');
+                    $mediaToDelete = \App\Models\Media::whereIn('id', $deleteMedia)
+                        ->where(function ($query) use ($product, $variantIds) {
+                            $query->where(function ($sub) use ($variantIds) {
+                                $sub->where('mediable_type', \App\Models\ProductVariant::class)
+                                    ->whereIn('mediable_id', $variantIds);
+                            })->orWhere(function ($sub) use ($product) {
+                                $sub->where('mediable_type', Product::class)
+                                    ->where('mediable_id', $product->id);
+                            });
+                        })
+                        ->get();
+
                     foreach ($mediaToDelete as $media) {
                         Storage::disk($media->disk)->delete($media->path);
                         $media->delete();
@@ -349,8 +363,11 @@ class ProductController extends Controller
                         }
                         $variant->delete();
                     }
-                    // Asegurar eliminación física definitiva en la base de datos
-                    DB::table('product_variants')->whereIn('id', $deleteVariants)->delete();
+                    // Asegurar eliminación física definitiva en la base de datos dentro del mismo producto
+                    DB::table('product_variants')
+                        ->where('product_id', $product->id)
+                        ->whereIn('id', $deleteVariants)
+                        ->delete();
                 }
 
                 if (!empty($validated['existing_variants'])) {
@@ -418,6 +435,8 @@ class ProductController extends Controller
             report($exception);
             return back()->withInput()->with('error', 'Ocurrió un error al actualizar el producto.');
         }
+
+        Product::clearPublicCache();
 
         $originCategory = $request->input('origin_category');
         $returnSearch = $request->input('return_search');
@@ -516,6 +535,8 @@ class ProductController extends Controller
             $product->forceDelete();
         });
 
+        Product::clearPublicCache();
+
         return back()->with('success', "El producto '{$name}' y sus fotografías fueron eliminados definitivamente.");
     }
 
@@ -542,6 +563,8 @@ class ProductController extends Controller
                 $product->forceDelete();
             });
         }
+
+        Product::clearPublicCache();
 
         return back()->with('success', "Se eliminaron {$total} productos definitivamente de la base de datos.");
     }

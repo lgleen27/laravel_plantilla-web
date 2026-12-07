@@ -3,11 +3,36 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Setting extends Model
 {
-    // Solo permitimos que se llenen estos dos campos
+    public const CACHE_KEY = 'site_settings';
+
     protected $fillable = ['key', 'value'];
+
+    protected static function booted(): void
+    {
+        static::saved(function (): void {
+            static::clearCache();
+        });
+
+        static::deleted(function (): void {
+            static::clearCache();
+        });
+    }
+
+    public static function allCached(): array
+    {
+        return Cache::rememberForever(self::CACHE_KEY, function (): array {
+            return self::pluck('value', 'key')->toArray();
+        });
+    }
+
+    public static function clearCache(): void
+    {
+        Cache::forget(self::CACHE_KEY);
+    }
 
     /**
      * Función rápida para obtener el valor de una configuración.
@@ -15,7 +40,8 @@ class Setting extends Model
      */
     public static function get(string $key, $default = null)
     {
-        $setting = self::where('key', $key)->first();
-        return $setting ? $setting->value : $default;
+        $settings = self::allCached();
+
+        return array_key_exists($key, $settings) ? $settings[$key] : $default;
     }
 }

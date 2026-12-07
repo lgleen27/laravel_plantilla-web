@@ -60,6 +60,8 @@ class CategoryController extends Controller
             Category::where('id', $item['id'])->update(['sort_order' => $item['position']]);
         }
 
+        Category::clearPublicCache();
+
         return response()->json(['success' => true]);
     }
 

@@ -44,17 +44,9 @@ Route::middleware(['auth', 'role:super-admin|admin|editor|viewer'])
             ->middleware('permission:categories.view')
             ->name('categories.index');
 
-        Route::get('categories/create', [CategoryController::class, 'create'])
-            ->middleware('permission:categories.create')
-            ->name('categories.create');
-
         Route::post('categories', [CategoryController::class, 'store'])
             ->middleware('permission:categories.create')
             ->name('categories.store');
-
-        Route::get('categories/{category}/edit', [CategoryController::class, 'edit'])
-            ->middleware('permission:categories.update')
-            ->name('categories.edit');
 
         Route::put('categories/{category}', [CategoryController::class, 'update'])
             ->middleware('permission:categories.update')
@@ -65,6 +57,7 @@ Route::middleware(['auth', 'role:super-admin|admin|editor|viewer'])
             ->name('categories.destroy');
 
         Route::post('categories/reorder', [CategoryController::class, 'updateOrder'])
+            ->middleware('permission:categories.update')
             ->name('categories.reorder');
 
 
@@ -73,12 +66,16 @@ Route::middleware(['auth', 'role:super-admin|admin|editor|viewer'])
             ->middleware('permission:products.view')
             ->name('products.index');
 
-        Route::post('products/reorder', [ProductController::class, 'updateOrder'])->name('products.reorder');
+        Route::post('products/reorder', [ProductController::class, 'updateOrder'])
+            ->middleware('permission:products.update')
+            ->name('products.reorder');
 
         Route::get('products/featured/order', [\App\Http\Controllers\Admin\FeaturedProductController::class, 'index'])
+            ->middleware('permission:products.update')
             ->name('products.featured.index');
             
         Route::post('products/featured/order', [\App\Http\Controllers\Admin\FeaturedProductController::class, 'update'])
+            ->middleware('permission:products.update')
             ->name('products.featured.update');
 
         Route::get('products/create', [ProductController::class, 'create'])
