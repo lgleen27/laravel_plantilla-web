@@ -95,7 +95,7 @@ php artisan test tests/Feature/SecurityAuditTest.php tests/Feature/HomeCategoryC
 3. **Archivos y DocumentRoot:**
    - Subir el contenido de `src/` (con `vendor/` instalado con `--no-dev --optimize-autoloader` y `public/build/` ya compilado) fuera de `public_html` (por ejemplo `~/congela/`) y apuntar el dominio/subdominio a `~/congela/public`, **o** enlazar `public_html` hacia `~/congela/public`.
    - Verificar que `storage/` y `bootstrap/cache/` tengan permisos de escritura (`775`).
-   - Recrear el enlace simbólico de imágenes públicas si no existe: `php artisan storage:link` (o copiar/enlazar `storage/app/public` a `public/storage`).
+   - Recrear el enlace simbólico de imágenes públicas si tienes consola (`php artisan storage:link`), **o sin symlinks** colocar las imágenes dentro de `public_html/storage/` usando `FILESYSTEM_PUBLIC_ROOT` en `.env`.
 4. **Variables `.env` recomendadas en Neubox:**
    ```env
    APP_ENV=production
@@ -114,6 +114,10 @@ php artisan test tests/Feature/SecurityAuditTest.php tests/Feature/HomeCategoryC
    CACHE_STORE=file
    SESSION_DRIVER=file
    QUEUE_CONNECTION=sync
+
+   # Opcional en hosting compartido sin symlinks (apuntando directo a public_html/storage):
+   FILESYSTEM_DISK=public
+   FILESYSTEM_PUBLIC_ROOT=/home/tu_usuario/domains/tudominio.com/public_html/storage
    ```
 5. **Caché final:**
    ```bash
