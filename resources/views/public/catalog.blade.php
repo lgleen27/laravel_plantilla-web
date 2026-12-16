@@ -1,6 +1,36 @@
 @extends('public.layouts.app')
 
-@section('title', 'Catálogo de Refrigeración y Productos')
+@php
+    $catalogTitle = 'Catálogo de Refrigeración y Productos';
+    $catalogDesc = 'Explora congeladores, refrigeradores comerciales, neveras y mobiliario en Mueblería Liz y Congela.';
+    $shareListTitle = 'nuestro catálogo completo';
+
+    if (!empty($isSharedList)) {
+        $catalogTitle = 'Selección compartida de productos';
+        $catalogDesc = 'Revisa esta selección especial de productos en Mueblería Liz y Congela.';
+        $shareListTitle = 'esta selección de productos';
+    } elseif (!empty($activeCategory) && request('search')) {
+        $catalogTitle = $activeCategory->name . ' — "' . request('search') . '"';
+        $catalogDesc = 'Productos de ' . $activeCategory->name . ' relacionados con "' . request('search') . '" en Mueblería Liz y Congela.';
+        $shareListTitle = $activeCategory->name . ' (' . request('search') . ')';
+    } elseif (!empty($activeCategory)) {
+        $catalogTitle = $activeCategory->name . ' — Catálogo';
+        $catalogDesc = 'Explora nuestra línea de ' . $activeCategory->name . ' en Mueblería Liz y Congela.';
+        $shareListTitle = 'la categoría ' . $activeCategory->name;
+    } elseif (request('search')) {
+        $catalogTitle = 'Búsqueda: ' . request('search');
+        $catalogDesc = 'Resultados para "' . request('search') . '" en Mueblería Liz y Congela.';
+        $shareListTitle = 'estos resultados de "' . request('search') . '"';
+    }
+
+    $currentCatalogUrl = url()->full();
+    $catalogShareMessage = "Te comparto {$shareListTitle} en *Mueblería Liz y Congela*:\n{$currentCatalogUrl}";
+@endphp
+
+@section('title', $catalogTitle)
+@section('meta_description', $catalogDesc)
+@section('og_title', $catalogTitle . ' | Mueblería Liz y Congela')
+@section('og_description', $catalogDesc)
 
 @section('content')
     <section class="page-banner">
@@ -42,7 +72,7 @@
                         Buscar
                     </button>
 
-                    @if(request('search') || request('category'))
+                    @if(request('search') || request('category') || !empty($isSharedList))
                         <a href="{{ route('public.catalog') }}"
                            class="clear-button">
                             Limpiar
@@ -51,10 +81,50 @@
                 </form>
             </div>
 
+            @if(!empty($isSharedList))
+                <div class="shared-list-banner">
+                    <div>
+                        <strong>Selección compartida</strong>
+                        <span>Estás viendo una lista personalizada de {{ $products->total() }} producto(s).</span>
+                    </div>
+                    <a href="{{ route('public.catalog') }}" class="clear-button">Ver todo el catálogo</a>
+                </div>
+            @endif
+
             @if($products->count())
-                <p class="results-count">
-                    Mostrando <strong>{{ $products->total() }}</strong> productos disponibles
-                </p>
+                <div class="catalog-results-bar">
+                    <p class="results-count">
+                        Mostrando <strong>{{ $products->total() }}</strong> productos disponibles
+                    </p>
+
+                    <div class="catalog-share-bar">
+                        <button
+                            type="button"
+                            class="share-btn share-btn--whatsapp js-share-whatsapp"
+                            data-message="{{ $catalogShareMessage }}"
+                        >
+                            <span>Enviar lista por WhatsApp</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="share-btn share-btn--copy js-copy-link"
+                            data-url="{{ $currentCatalogUrl }}"
+                        >
+                            <span>Copiar enlace</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="share-btn share-btn--native js-native-share is-hidden"
+                            data-title="{{ $catalogTitle }}"
+                            data-text="Mira {{ $shareListTitle }} en Mueblería Liz y Congela"
+                            data-url="{{ $currentCatalogUrl }}"
+                        >
+                            <span>Compartir</span>
+                        </button>
+                    </div>
+                </div>
 
                 <div class="product-grid">
                     @foreach($products as $variant)
@@ -95,8 +165,13 @@
                             $displaySku = $variant->sku ?: $product->sku;
                         @endphp
 
+                        @php
+                            $productShareUrl = route('public.product.show', ['product' => $product->slug, 'variant' => $variant->id]);
+                            $productShareMsg = "Mira este producto en *Mueblería Liz y Congela*:\n*{$displayName}*\n{$productShareUrl}";
+                        @endphp
+
                         <article class="product-card">
-                            <a href="{{ route('public.product.show', ['product' => $product->slug, 'variant' => $variant->id]) }}">
+                            <a href="{{ $productShareUrl }}">
                                 <div class="product-image">
                                     <img src="{{ $imageUrl }}" alt="{{ $displayName }}" loading="lazy" decoding="async">
 
@@ -147,6 +222,35 @@
                                     </div>
                                 </div>
                             </a>
+
+                            <div class="product-card-share-row">
+                                <button
+                                    type="button"
+                                    class="card-share-btn card-share-btn--wa js-share-whatsapp"
+                                    data-message="{{ $productShareMsg }}"
+                                    title="Enviar este producto por WhatsApp"
+                                >
+                                    WhatsApp
+                                </button>
+                                <button
+                                    type="button"
+                                    class="card-share-btn js-copy-link"
+                                    data-url="{{ $productShareUrl }}"
+                                    title="Copiar enlace del producto"
+                                >
+                                    Copiar link
+                                </button>
+                                <button
+                                    type="button"
+                                    class="card-share-btn card-share-btn--list js-toggle-share-item"
+                                    data-item-id="{{ $variant->id }}"
+                                    data-item-name="{{ $displayName }}"
+                                    data-item-url="{{ $productShareUrl }}"
+                                    title="Agregar a lista para compartir varios productos"
+                                >
+                                    <span class="js-share-list-label">+ Lista</span>
+                                </button>
+                            </div>
                         </article>
                     @endforeach
                 </div>
@@ -203,6 +307,21 @@
                                 Siguiente →
                             </a>
                         @endif
+                    </div>
+                @endif
+                @if(!empty($isSharedList) || request('category') || request('search'))
+                    <div class="catalog-more-box">
+                        <div>
+                            <h3>{{ !empty($isSharedList) ? '¿Buscas más opciones?' : 'Explora todo nuestro catálogo' }}</h3>
+                            <p>
+                                {{ !empty($isSharedList)
+                                    ? 'Esta es una selección personalizada. Descubre todos nuestros congeladores, refrigeradores y muebles disponibles.'
+                                    : '¿No encontraste exactamente lo que buscabas? Mira todos los artículos disponibles en la tienda.' }}
+                            </p>
+                        </div>
+                        <a href="{{ route('public.catalog') }}" class="primary-button">
+                            Ver más artículos →
+                        </a>
                     </div>
                 @endif
             @else

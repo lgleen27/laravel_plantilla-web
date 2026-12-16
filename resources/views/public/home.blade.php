@@ -223,6 +223,13 @@
                                 : 'https://via.placeholder.com/600x450/e0f2fe/0369a1?text=Sin+Imagen';
                         @endphp
 
+                        @php
+                            $productShareUrl = $firstVariant
+                                ? route('public.product.show', ['product' => $product->slug, 'variant' => $firstVariant->id])
+                                : route('public.product.show', $product->slug);
+                            $productShareMsg = "Mira este producto en *Mueblería Liz y Congela*:\n*{$product->name}*\n{$productShareUrl}";
+                        @endphp
+
                         <article class="product-card">
                             <a href="{{ route('public.product.show', $product->slug) }}">
                                 <div class="product-image">
@@ -281,6 +288,37 @@
                                     </div>
                                 </div>
                             </a>
+
+                            <div class="product-card-share-row">
+                                <button
+                                    type="button"
+                                    class="card-share-btn card-share-btn--wa js-share-whatsapp"
+                                    data-message="{{ $productShareMsg }}"
+                                    title="Enviar este producto por WhatsApp"
+                                >
+                                    WhatsApp
+                                </button>
+                                <button
+                                    type="button"
+                                    class="card-share-btn js-copy-link"
+                                    data-url="{{ $productShareUrl }}"
+                                    title="Copiar enlace del producto"
+                                >
+                                    Copiar link
+                                </button>
+                                @if($firstVariant)
+                                    <button
+                                        type="button"
+                                        class="card-share-btn card-share-btn--list js-toggle-share-item"
+                                        data-item-id="{{ $firstVariant->id }}"
+                                        data-item-name="{{ $product->name }}"
+                                        data-item-url="{{ $productShareUrl }}"
+                                        title="Agregar a lista para compartir varios productos"
+                                    >
+                                        <span class="js-share-list-label">+ Lista</span>
+                                    </button>
+                                @endif
+                            </div>
                         </article>
                     @endforeach
                 </div>

@@ -151,6 +151,25 @@ class CatalogController extends Controller
             });
         }
 
+        // Filtro por lista compartida de variantes (?items=1,2,3)
+        $sharedItemIds = [];
+        if ($request->filled('items')) {
+            $rawItems = is_array($request->query('items'))
+                ? $request->query('items')
+                : explode(',', (string) $request->query('items'));
+
+            $sharedItemIds = array_values(array_unique(array_filter(
+                array_map('intval', $rawItems),
+                fn (int $id): bool => $id > 0
+            )));
+
+            $sharedItemIds = array_slice($sharedItemIds, 0, 30);
+
+            if ($sharedItemIds !== []) {
+                $query->whereIn('product_variants.id', $sharedItemIds);
+            }
+        }
+
         // Filtro por configuración administrativa en la base de datos: Ocultar productos sin imagen
         if (Setting::get('catalog_only_with_images', '0') == '1') {
             $query->where(function ($q) {
@@ -194,7 +213,12 @@ class CatalogController extends Controller
             }
         }
 
-        return view('public.catalog', compact('products', 'categories'));
+        $activeCategory = $request->filled('category')
+            ? $categories->firstWhere('id', (int) $request->category)
+            : null;
+        $isSharedList = $sharedItemIds !== [];
+
+        return view('public.catalog', compact('products', 'categories', 'activeCategory', 'isSharedList'));
     }
 
     /**
