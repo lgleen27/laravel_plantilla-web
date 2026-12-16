@@ -159,10 +159,13 @@
                             $cardLink = $card->resolveLink();
                             $cardClass = $card->resolveColorClass();
                             $cardStyle = $card->resolveCustomStyle();
-                            $cardImage = $card->resolveImageUrl();
+                            $cardMedia = $card->resolvePublicImage();
+                            $cardImage = $cardMedia['url'];
+                            $isFallbackImage = $cardMedia['is_fallback'];
+                            $isWideImage = $cardMedia['is_wide'];
                         @endphp
                         <a href="{{ $cardLink }}" class="bento-card {{ $cardClass }}" @if(!empty($cardStyle)) style="{{ $cardStyle }}" @endif>
-                            <div class="bento-content" @if(!$cardImage) style="width: 100%; max-width: 100%;" @endif>
+                            <div class="bento-content">
                                 <div class="bento-header">
                                     @if(!empty($card->tag))
                                         <span class="bento-tag {{ $loop->first ? '' : 'bento-tag-sm' }}">
@@ -185,9 +188,19 @@
                                 </div>
                             </div>
 
-                            @if($cardImage)
-                                <div class="bento-image-wrapper {{ $card->isWideImage() ? 'bento-image-wrapper--wide' : '' }}">
+                            @if($cardImage && $isFallbackImage)
+                                <div class="bento-image-wrapper bento-image-wrapper--fallback">
+                                    <div class="bento-fallback-frame">
+                                        <img src="{{ $cardImage }}" alt="{{ $card->title }}" class="bento-fallback-image" loading="lazy" decoding="async">
+                                    </div>
+                                </div>
+                            @elseif($cardImage)
+                                <div class="bento-image-wrapper {{ $isWideImage ? 'bento-image-wrapper--wide' : '' }}">
                                     <img src="{{ $cardImage }}" alt="{{ $card->title }}" class="bento-image" loading="lazy" decoding="async">
+                                </div>
+                            @else
+                                <div class="bento-image-wrapper bento-image-wrapper--watermark" aria-hidden="true">
+                                    <span class="bento-watermark-badge">❄</span>
                                 </div>
                             @endif
                         </a>

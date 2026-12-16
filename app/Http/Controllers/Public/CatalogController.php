@@ -61,7 +61,7 @@ class CatalogController extends Controller
                 ->get();
 
             foreach ($cards as $card) {
-                $card->isWideImage();
+                $card->resolvePublicImage();
             }
 
             return $cards;

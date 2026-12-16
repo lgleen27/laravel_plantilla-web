@@ -286,4 +286,69 @@ class HomeCategoryCardsTest extends TestCase
         $response->assertOk();
         $response->assertSee('bento-image-wrapper--wide');
     }
+
+    public function test_public_home_uses_catalog_product_image_fallback_or_watermark_when_card_has_no_image(): void
+    {
+        Storage::fake('public');
+
+        $catWithProduct = Category::create([
+            'name' => 'Estufas',
+            'slug' => 'estufas',
+            'is_active' => true,
+        ]);
+
+        $product = \App\Models\Product::create([
+            'name' => 'Estufa 4 Quemadores',
+            'status' => 'active',
+        ]);
+        $product->categories()->sync([$catWithProduct->id => ['is_primary' => true, 'sort_order' => 1]]);
+        $variant = \App\Models\ProductVariant::create([
+            'product_id' => $product->id,
+            'name' => 'Única',
+            'status' => 'active',
+            'sort_order' => 1,
+        ]);
+        $fallbackPath = UploadedFile::fake()->image('estufa.jpg', 500, 500)->store('products/estufa', 'public');
+        $variant->media()->create([
+            'collection' => 'gallery',
+            'disk' => 'public',
+            'path' => $fallbackPath,
+            'file_name' => 'estufa.jpg',
+            'mime_type' => 'image/jpeg',
+            'size' => 100,
+            'is_primary' => true,
+            'sort_order' => 1,
+        ]);
+
+        $catEmpty = Category::create([
+            'name' => 'Varios',
+            'slug' => 'varios',
+            'is_active' => true,
+        ]);
+
+        HomeCategoryCard::create([
+            'title' => 'Estufas',
+            'color' => 'orange',
+            'category_id' => $catWithProduct->id,
+            'image_path' => null,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        HomeCategoryCard::create([
+            'title' => 'Varios',
+            'color' => 'sky',
+            'category_id' => $catEmpty->id,
+            'image_path' => null,
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        $response = $this->get(route('public.home'));
+
+        $response->assertOk();
+        $response->assertSee('bento-fallback-frame', false);
+        $response->assertSee(Storage::disk('public')->url($fallbackPath), false);
+        $response->assertSee('bento-watermark-badge', false);
+    }
 }

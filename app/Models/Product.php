@@ -120,6 +120,7 @@ class Product extends Model
     public static function clearPublicCache(): void
     {
         Cache::forget('public_featured_products');
+        Cache::forget('public_home_cards');
     }
     
     /**

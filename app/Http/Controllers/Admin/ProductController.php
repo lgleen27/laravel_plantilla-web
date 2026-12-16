@@ -220,6 +220,8 @@ class ProductController extends Controller
             return back()->withInput()->with('error', 'Ocurrió un error al guardar el producto.');
         }
 
+        Product::clearPublicCache();
+
         $originCategory = $request->input('origin_category');
         $returnSearch = $request->input('return_search');
 

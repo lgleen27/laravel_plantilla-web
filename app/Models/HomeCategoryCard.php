@@ -139,6 +139,83 @@ class HomeCategoryCard extends Model
 
     public ?bool $wideImageCached = null;
 
+    /** @var array{url: ?string, is_fallback: bool, is_wide: bool}|null */
+    public ?array $publicImageCached = null;
+
+    /**
+     * Resuelve la imagen para la vista pública (propia, o miniatura de un producto de su categoría).
+     *
+     * @return array{url: ?string, is_fallback: bool, is_wide: bool}
+     */
+    public function resolvePublicImage(): array
+    {
+        if ($this->publicImageCached !== null) {
+            return $this->publicImageCached;
+        }
+
+        $ownUrl = $this->resolveImageUrl();
+        if ($ownUrl !== null) {
+            return $this->publicImageCached = [
+                'url' => $ownUrl,
+                'is_fallback' => false,
+                'is_wide' => $this->isWideImage(),
+            ];
+        }
+
+        if ($this->category_id) {
+            $product = Product::where('status', '!=', 'draft')
+                ->where('is_quotable', true)
+                ->whereHas('categories', function ($q): void {
+                    $q->where('categories.id', $this->category_id);
+                })
+                ->where(function ($q): void {
+                    $q->whereHas('variants.media', function ($mq): void {
+                        $mq->where('collection', 'gallery');
+                    })->orWhereHas('media', function ($mq): void {
+                        $mq->where('collection', 'gallery');
+                    });
+                })
+                ->with([
+                    'media' => function ($mq): void {
+                        $mq->where('collection', 'gallery')->orderBy('sort_order')->orderBy('id');
+                    },
+                    'variants' => function ($vq): void {
+                        $vq->where('status', 'active')
+                            ->orderBy('sort_order')
+                            ->with([
+                                'media' => function ($mq): void {
+                                    $mq->where('collection', 'gallery')->orderBy('sort_order')->orderBy('id');
+                                },
+                            ]);
+                    },
+                ])
+                ->orderByDesc('is_featured')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->first();
+
+            if ($product) {
+                $media = $product->variants
+                    ->flatMap(fn ($v) => $v->media)
+                    ->first() ?? $product->media->first();
+
+                if ($media && Storage::disk($media->disk)->exists($media->path)) {
+                    return $this->publicImageCached = [
+                        'url' => Storage::disk($media->disk)->url($media->path),
+                        'is_fallback' => true,
+                        'is_wide' => false,
+                    ];
+                }
+            }
+        }
+
+        return $this->publicImageCached = [
+            'url' => null,
+            'is_fallback' => false,
+            'is_wide' => false,
+        ];
+    }
+
     /**
      * Determina si la imagen es horizontal/ancha para darle mayor amplitud visual en la tarjeta.
      */

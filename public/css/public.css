@@ -906,6 +906,57 @@ footer .brand-text small {
     transform: scale(1.07);
 }
 
+/* Fallback elegante cuando la tarjeta usa imagen del catálogo */
+.bento-image-wrapper--fallback {
+    width: 42%;
+    padding: 14px 16px 14px 4px;
+}
+
+.bento-fallback-frame {
+    width: 100%;
+    height: 152px;
+    max-width: 175px;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bento-card:hover .bento-fallback-frame {
+    transform: scale(1.05);
+}
+
+.bento-fallback-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.bento-image-wrapper--watermark {
+    width: 38%;
+    padding-right: 18px;
+    justify-content: flex-end;
+}
+
+.bento-watermark-badge {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    color: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    backdrop-filter: blur(6px);
+}
+
 /* Responsive para Celulares y Tablets */
 @media (max-width: 768px) {
     .categories-bento-section {
@@ -933,6 +984,22 @@ footer .brand-text small {
         right: 6px;
     }
 
+    .bento-image-wrapper--fallback {
+        width: 39%;
+        padding: 12px 10px 12px 0;
+    }
+
+    .bento-fallback-frame {
+        height: 132px;
+        max-width: 145px;
+    }
+
+    .bento-watermark-badge {
+        width: 78px;
+        height: 78px;
+        font-size: 2.1rem;
+    }
+
     .bento-title {
         font-size: 1.15rem;
     }
@@ -957,6 +1024,24 @@ footer .brand-text small {
     .bento-image-wrapper--wide {
         width: 48%;
         right: 4px;
+    }
+
+    .bento-image-wrapper--fallback {
+        width: 37%;
+        padding: 10px 6px 10px 0;
+    }
+
+    .bento-fallback-frame {
+        height: 112px;
+        max-width: 122px;
+        padding: 6px;
+        border-radius: 12px;
+    }
+
+    .bento-watermark-badge {
+        width: 68px;
+        height: 68px;
+        font-size: 1.85rem;
     }
 
     .bento-title {
