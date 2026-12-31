@@ -67,7 +67,22 @@ class CatalogController extends Controller
             return $cards;
         });
 
-        return view('public.home', compact('featuredProducts', 'homeCards'));
+        $categories = $this->getActiveCategories();
+
+        return view('public.home', compact('featuredProducts', 'homeCards', 'categories'));
+    }
+
+    /**
+     * Obtiene las categorías activas cacheadas para el menú de filtros.
+     */
+    protected function getActiveCategories()
+    {
+        return Cache::remember('public_active_categories', 3600, function () {
+            return Category::where('is_active', true)
+                ->orderBy('sort_order', 'asc')
+                ->orderBy('name', 'asc')
+                ->get(['id', 'name', 'slug', 'sort_order']);
+        });
     }
 
     /**
@@ -196,12 +211,7 @@ class CatalogController extends Controller
             ->withQueryString();
 
         // Categorías para el filtro (cacheadas)
-        $categories = Cache::remember('public_active_categories', 3600, function () {
-            return Category::where('is_active', true)
-                ->orderBy('sort_order', 'asc')
-                ->orderBy('name', 'asc')
-                ->get(['id', 'name', 'slug', 'sort_order']);
-        });
+        $categories = $this->getActiveCategories();
 
         // Cargar categoría primaria para cada producto
         foreach ($products as $variant) {

@@ -2764,3 +2764,92 @@ body.has-share-list .site-footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* ==========================================================================
+   Buscador rápido en página principal
+   ========================================================================== */
+
+.home-search-section {
+    padding: 36px 0;
+    background: linear-gradient(180deg, #f4faff 0%, #eef7ff 100%);
+    border-bottom: 1.5px solid #bae6fd;
+}
+
+.home-search-box {
+    margin: 0 auto;
+}
+
+.home-search-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.home-search-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ice-100);
+    border: 1.5px solid var(--ice-200);
+    color: var(--blue-dark);
+}
+
+.home-search-title {
+    margin: 0 0 2px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.25;
+}
+
+.home-search-subtitle {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--gray-600);
+    line-height: 1.4;
+}
+
+.home-search-button {
+    gap: 8px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .about-section {
+        padding: 56px 0 44px;
+    }
+
+    .home-search-section {
+        padding: 24px 0;
+    }
+
+    .home-search-box {
+        padding: 18px;
+    }
+
+    .home-search-header {
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .home-search-title {
+        font-size: 1rem;
+    }
+
+    .home-search-subtitle {
+        font-size: 0.85rem;
+    }
+
+    .home-search-form .form-control,
+    .home-search-form select.form-control,
+    .home-search-button {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+}

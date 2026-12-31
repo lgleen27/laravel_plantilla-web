@@ -137,6 +137,59 @@
         </div>
     </section>
 
+    <!-- Buscador rápido del catálogo -->
+    <section class="home-search-section" aria-label="Buscador de productos">
+        <div class="container">
+            <div class="filter-box home-search-box">
+                <div class="home-search-header">
+                    <span class="home-search-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="home-search-title">¿Buscas algún producto en específico?</h2>
+                        <p class="home-search-subtitle">Busca por nombre, modelo o SKU, o filtra directamente por categoría.</p>
+                    </div>
+                </div>
+
+                <form action="{{ route('public.catalog') }}"
+                      method="GET"
+                      class="filter-form home-search-form"
+                      role="search">
+
+                    <input type="search"
+                           name="search"
+                           value=""
+                           placeholder="Buscar producto, modelo o SKU..."
+                           aria-label="Buscar producto, modelo o SKU"
+                           class="form-control">
+
+                    <select name="category"
+                            class="form-control"
+                            aria-label="Filtrar por categoría">
+                        <option value="">Todas las categorías</option>
+
+                        @foreach(($categories ?? collect()) as $category)
+                            <option value="{{ $category->id }}">
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <button type="submit" class="filter-button home-search-button">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        <span>Buscar</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
     <!-- Categorías Principales (Grid adaptable de 2 columnas) -->
     @php
         $bentoHeading = $siteSettings['bento_section_title'] ?? 'Explora por Categorías ❄';
