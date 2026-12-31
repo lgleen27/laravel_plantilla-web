@@ -246,7 +246,7 @@ class HomeCategoryCard extends Model
             return '';
         }
 
-        $preset = array_key_exists($this->color, self::COLOR_OPTIONS) && $this->color !== 'custom'
+        $preset = is_string($this->color) && array_key_exists($this->color, self::COLOR_OPTIONS) && $this->color !== 'custom'
             ? $this->color
             : 'sky';
 

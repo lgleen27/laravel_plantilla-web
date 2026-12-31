@@ -6,10 +6,10 @@ Sitio web público de catálogo por cotización vía WhatsApp y panel administra
 
 ## Stack Técnico
 
-- **PHP:** `>= 8.3` (requerido por Laravel 13)
-- **Framework:** Laravel `^13.0` (`13.45.0`)
+- **PHP:** `>= 8.5` (requerido en `composer.json` y Docker `php:8.5-fpm`)
+- **Framework:** Laravel `^13.0` (`13.50.0`)
 - **Base de datos:** MySQL / MariaDB (en pruebas automatizadas: SQLite `:memory:`)
-- **Autenticación y roles:** Laravel Breeze + Spatie Laravel Permission (`^6.25`)
+- **Autenticación y roles:** Laravel Breeze + Spatie Laravel Permission (`^8.0`)
 - **Frontend:** Blade, Tailwind CSS `3.4`, Alpine.js `3.17`, Vite `7.3`, SortableJS (Drag & Drop)
 
 ---
@@ -90,7 +90,7 @@ php artisan test tests/Feature/SecurityAuditTest.php tests/Feature/HomeCategoryC
 
 ## Despliegue en Hosting Compartido (Neubox / cPanel)
 
-1. **Versión de PHP:** en cPanel (*Select PHP Version* / *MultiPHP Manager*), seleccionar **PHP 8.3** (o superior). Extensiones recomendadas: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`, `gd`.
+1. **Versión de PHP:** en cPanel (*Select PHP Version* / *MultiPHP Manager*), seleccionar **PHP 8.5** **antes** de subir `vendor/` compilado en PHP 8.5 (Symfony 8 requiere PHP `>= 8.4`). Extensiones recomendadas: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `fileinfo`, `gd`, `intl`, `zip` (`json` viene integrado en PHP 8+).
 2. **Base de datos:** crear base de datos y usuario MySQL en cPanel e importar el respaldo `.sql` (o correr migraciones con `php artisan migrate --force`).
 3. **Archivos y DocumentRoot:**
    - Subir el contenido de `src/` (con `vendor/` instalado con `--no-dev --optimize-autoloader` y `public/build/` ya compilado) fuera de `public_html` (por ejemplo `~/congela/`) y apuntar el dominio/subdominio a `~/congela/public`, **o** enlazar `public_html` hacia `~/congela/public`.
