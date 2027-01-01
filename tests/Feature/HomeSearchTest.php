@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\HomeCategoryCard;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,5 +85,33 @@ class HomeSearchTest extends TestCase
         $response->assertOk();
         $response->assertSee('Congelador Tapa Cofre 200L');
         $response->assertDontSee('Silla de Madera');
+    }
+
+    public function test_home_displays_search_and_categories_before_about_section(): void
+    {
+        HomeCategoryCard::create([
+            'tag' => 'Calidad',
+            'title' => 'Congeladores Comerciales',
+            'color' => 'sky',
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        HomeCategoryCard::clearPublicCache();
+
+        $response = $this->get(route('public.home'));
+
+        $response->assertOk();
+        $html = $response->getContent();
+
+        $searchPos = strpos($html, 'home-search-section');
+        $categoriesPos = strpos($html, 'categories-bento-section');
+        $aboutPos = strpos($html, 'about-section');
+
+        $this->assertNotFalse($searchPos);
+        $this->assertNotFalse($categoriesPos);
+        $this->assertNotFalse($aboutPos);
+        $this->assertLessThan($categoriesPos, $searchPos);
+        $this->assertLessThan($aboutPos, $categoriesPos);
     }
 }

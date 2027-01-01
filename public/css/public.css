@@ -492,7 +492,7 @@ footer .brand-text small {
 .about-section {
     padding: 90px 0;
     background: #ffffff;
-    border-bottom: 1.5px solid #e2e8f0;
+    border-top: 1.5px solid #e2e8f0;
 }
 
 .about-container {
@@ -2821,7 +2821,7 @@ body.has-share-list .site-footer {
 
 @media (max-width: 768px) {
     .about-section {
-        padding: 56px 0 44px;
+        padding: 48px 0;
     }
 
     .home-search-section {
